@@ -63,6 +63,15 @@ export default {
       }
     }
 
-    return env.ASSETS.fetch(request);
+    const resp = await env.ASSETS.fetch(request);
+    const ct = resp.headers.get("content-type") || "";
+    if (ct.includes("text/html")) {
+      const h = new Headers(resp.headers);
+      h.set("X-Frame-Options", "SAMEORIGIN");
+      h.set("X-Content-Type-Options", "nosniff");
+      h.set("Referrer-Policy", "same-origin");
+      return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers: h });
+    }
+    return resp;
   },
 };
