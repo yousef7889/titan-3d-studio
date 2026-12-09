@@ -2,6 +2,18 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname.startsWith("/assets/")) {
+      const sfs = (request.headers.get("sec-fetch-site") || "").toLowerCase();
+      if (sfs === "cross-site") {
+        return new Response("Forbidden", { status: 403 });
+      }
+      const assetResp = await env.ASSETS.fetch(request);
+      const ah = new Headers(assetResp.headers);
+      ah.set("Cache-Control", "public, max-age=31536000, immutable");
+      ah.set("X-Content-Type-Options", "nosniff");
+      return new Response(assetResp.body, { status: assetResp.status, statusText: assetResp.statusText, headers: ah });
+    }
+
     if (url.pathname === "/api/order") {
       if (request.method === "OPTIONS") {
         return new Response(null, {
