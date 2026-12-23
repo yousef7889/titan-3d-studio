@@ -1682,13 +1682,13 @@ function preloadFrames() {
   };
   loadAt(0);
   if (!CFG.standalone && CFG.framesPackUrl) {
-    fetch(CFG.framesPackUrl).then((r) => r.ok ? r.json() : null).then((arr) => {
+    setTimeout(() => fetch(CFG.framesPackUrl).then((r) => r.ok ? r.json() : null).then((arr) => {
       if (!Array.isArray(arr)) return;
       for (let i = 0; i < arr.length && i + 1 < frames.length; i++) {
         frames[i + 1] = arr[i];
         loadAt(i + 1);
       }
-    }).catch(() => {});
+    }).catch(() => {}), 220);
     return;
   }
   for (let i = 0; i < frames.length; i += 4) loadAt(i);
@@ -2584,7 +2584,7 @@ function activateCss3DFallbackStage(mode = 'hookah') {
   fb.innerHTML = `<div class="fb3d-card" style="width:280px;height:280px;border-radius:30px;padding:14px;background:radial-gradient(circle,rgba(234,179,84,0.24),rgba(12,10,14,0.9));border:1.5px solid rgba(234,179,84,0.62);box-shadow:0 32px 84px rgba(0,0,0,0.88);animation:float3DFallback 4.2s ease-in-out infinite;display:flex;align-items:center;justify-content:center;transform-style:preserve-3d;"><img src="${imgSrc}" draggable="false" style="width:100%;height:100%;object-fit:contain;border-radius:18px;filter:drop-shadow(0 16px 32px rgba(0,0,0,0.85));"></div>`;
 }
 
-try { initThreeStudio(); } catch (e) {
+setTimeout(() => { try { initThreeStudio(); } catch (e) {
   console.error('3D Studio init err:', e);
   const ri = document.getElementById('stageRefImg');
   if (ri && CFG.hookahs[0]) ri.src = CFG.imgs[CFG.hookahs[0].imgKey] || '';
@@ -2605,7 +2605,7 @@ try { initThreeStudio(); } catch (e) {
     if (sd) sd.textContent = c ? c.desc : (m === 'tobacco' ? CFG.brands[0]?.tagline : h?.desc);
     activateCss3DFallbackStage(m);
   }));
-}
+} }, 120);
 
 // 4. TRUE 360° INFINITE CIRCULAR ORBIT CAROUSEL (Scroll-Driven + Gyroscopic Galaxy Burst!)
 (() => {
